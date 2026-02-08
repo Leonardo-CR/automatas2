@@ -1,62 +1,89 @@
-## Automatas 2 proyecto
+# SimpleLang 🚀
 
-Estructura del proyecto:
+SimpleLang es un lenguaje de programación minimalista diseñado para el curso de Autómatas 2. Su objetivo es proporcionar una estructura léxica y sintáctica clara, flexible y fácil de mantener, inspirada en la simplicidad de JavaScript.
 
-/ProyectoAnalizador/
-│
-├── javacc.jar
-├── AnalizadorLexico.jj
-└── (luego se generarán varios .java)
+## ✨ Características Principales
 
+- **Simplicidad Primero**: Evita validaciones excesivas en la gramática para facilitar la extensibilidad.
+- **Tipado Flexible**: Permite operaciones entre identificadores y números sin restricciones rígidas (estilo dinámico).
+- **Precedencia Matemática**: Implementa jerarquía de operadores natural (`*` y `/` antes que `+` y `-`).
+- **Estructuras de Control**: Soporte para `if`, `else`, `while`, `print` y bloques de código `{ }`.
 
-Pasos:
+## 🛠️ Requisitos
 
-1ro ejecutar
+- **Java Development Kit (JDK)**: Para compilar y ejecutar el parser.
+- **JavaCC**: Incluido en el proyecto como `javacc.jar`.
 
-java -cp javacc.jar javacc AnalizadorLexico.jj
+## 🚀 Cómo Empezar
 
-Con esto compilaremos el archivo .jj
+### 1. Compilación Automática
+Hemos incluido un script de PowerShell para automatizar el proceso:
+```powershell
+.\build.ps1
+```
 
-2do Compilar los archivos java generados con el comando:
+### 2. Compilación Manual
+Si prefieres hacerlo manualmente:
+```bash
+# Generar archivos Java desde la gramática
+java -cp "javacc.jar" javacc SimpleLang.jj
 
+# Compilar los archivos Java generados
 javac *.java
+```
 
-3ro Ejecutar el analizador léxico con el comando:
+### 3. Ejecución
+Para ejecutar el analizador con un archivo de prueba:
+```bash
+java SimpleLang test.txt
+```
 
-java AnalizadorLexico
+## 📝 Ejemplo de Código (`test.txt`)
 
-4to El programa esperará que escribas código de entrada, ejemplo:
+```javascript
+// Operaciones con precedencia
+x = 10 + 5 * 2;
+y = (x - 5) / 3;
 
-$x = 10;
-if ($x > 5) {
-    echo "Hola mundo";
+if (x + y) {
+    print(x);
+    if (y) {
+        print(y * 2);
+    }
 }
+```
 
-Cuando termines de escribir el codigo presiona:
+## 🌳 Estructura de la Gramática (Ejemplo `2 + 2`)
 
-Ctrl + Z en Windows
+El lenguaje utiliza una estructura de árbol para procesar las expresiones:
 
-Ctrl + D en Linux o macOS
+```mermaid
+graph TD
+    EXP[Expression]
+    T1[Term]
+    F1[Factor]
+    N1["NUMBER: 2"]
+    
+    PLUS["OPERATOR: +"]
+    
+    T2[Term]
+    F2[Factor]
+    N2["NUMBER: 2"]
 
-Y veras una salida como esta: 
+    EXP --> T1
+    T1 --> F1
+    F1 --> N1
+    
+    EXP --> PLUS
+    
+    EXP --> T2
+    T2 --> F2
+    F2 --> N2
+```
 
-=== Iniciando Análisis Léxico ===
-Token: <$x>       Tipo: <IDENTIFIER>
-Token: <=>        Tipo: <ASSIGN>
-Token: <10>       Tipo: <INTEGER_LITERAL>
-Token: <;>        Tipo: <SEMICOLON>
-Token: <if>       Tipo: <IF>
-...
-=== Fin del análisis ===
+## 📂 Archivos del Proyecto
 
-EXTRA:
-
-Redirigir desde un archivo
-
-Si tienes código fuente en un archivo, por ejemplo codigo.txt, puedes ejecutar así:
-
-java AnalizadorLexico < codigo.txt
-
-Asi no es necesario tener que escribir el codigo desde la consola.
-
-:)
+- `SimpleLang.jj`: Definición de la gramática en JavaCC.
+- `build.ps1`: Script de automatización de construcción.
+- `test.txt`: Programa de prueba inicial.
+- `javacc.jar`: Binario de Java Compiler Compiler.
