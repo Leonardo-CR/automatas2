@@ -1,0 +1,123 @@
+PARSER_BEGIN(SimpleLang)
+import java.io.*;
+
+public class SimpleLang {
+    public static void main(String[] args) throws ParseException, IOException {
+        if (args.length == 0) {
+            System.out.println("Uso: java SimpleLang <archivo_entrada>");
+            return;
+        }
+        InputStream input = new FileInputStream(args[0]);
+        SimpleLang parser = new SimpleLang(input);
+        parser.Start();
+        System.out.println("\nAnalisis lexico completado sin errores.");
+    }
+}
+PARSER_END(SimpleLang)
+
+/* SKIP - Ignorar espacios y comentarios */
+SKIP : {
+    " " | "\t" | "\n" | "\r"
+    | <"//" (~["\n", "\r"])* ("\n" | "\r" | "\r\n")?>
+}
+
+/* TOKEN - Palabras Reservadas */
+TOKEN : {
+    < IF: "if" >
+    | < ELSE: "else" >
+    | < WHILE: "while" >
+    | < PRINT: "print" >
+}
+
+/* TOKEN - Operadores y Simbolos */
+TOKEN : {
+    < ASSIGN: "=" >
+    | < PLUS: "+" >
+    | < MINUS: "-" >
+    | < MULTIPLY: "*" >
+    | < DIVIDE: "/" >
+    | < LPAREN: "(" >
+    | < RPAREN: ")" >
+    | < LBRACE: "{" >
+    | < RBRACE: "}" >
+    | < SEMICOLON: ";" >
+}
+
+/* TOKEN - Identificadores y Literales */
+TOKEN : {
+    < IDENTIFIER: ["a"-"z", "A"-"Z"] (["a"-"z", "A"-"Z", "0"-"9", "_"])* >
+    | < NUMBER: (["0"-"9"])+ >
+}
+
+/* Regla Principal */
+void Start() :
+{}
+{
+    ( Statement() )*
+    <EOF>
+}
+
+void Statement() :
+{}
+{
+    LOOKAHEAD(2) Assignment()
+    | PrintStatement()
+    | IfStatement()
+    | WhileStatement()
+    | Block()
+}
+
+void Block() :
+{}
+{
+    <LBRACE> ( Statement() )* <RBRACE>
+}
+
+void Assignment() :
+{}
+{
+    <IDENTIFIER> <ASSIGN> Expression() <SEMICOLON>
+    { System.out.println("Sintaxis: Asignacion reconocida"); }
+}
+
+void PrintStatement() :
+{}
+{
+    <PRINT> <LPAREN> Expression() <RPAREN> <SEMICOLON>
+    { System.out.println("Sintaxis: Sentencia Print reconocida"); }
+}
+
+void IfStatement() :
+{}
+{
+    <IF> <LPAREN> Expression() <RPAREN> Statement() [ LOOKAHEAD(1) <ELSE> Statement() ]
+    { System.out.println("Sintaxis: Sentencia If reconocida"); }
+}
+
+void WhileStatement() :
+{}
+{
+    <WHILE> <LPAREN> Expression() <RPAREN> Statement()
+    { System.out.println("Sintaxis: Sentencia While reconocida"); }
+}
+
+/* Reglas de Expresiones con Precedencia */
+void Expression() :
+{}
+{
+    Term() ( ( <PLUS> | <MINUS> ) Term() )*
+}
+
+void Term() :
+{}
+{
+    Factor() ( ( <MULTIPLY> | <DIVIDE> ) Factor() )*
+}
+
+void Factor() :
+{}
+{
+    <NUMBER>
+    | <IDENTIFIER>
+    | <LPAREN> Expression() <RPAREN>
+}

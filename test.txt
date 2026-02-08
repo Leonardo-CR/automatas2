@@ -1,0 +1,14 @@
+// Prueba de gramatica con expresiones y bloques
+x = 10 + 5 * 2;
+y = (x - 5) / 3;
+
+if (x + y) {
+    print(x);
+    if (y) {
+        print(y * 2);
+    }
+}
+
+while (x) {
+    x = x - 1;
+}
